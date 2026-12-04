@@ -15,3 +15,5 @@ Las métricas del escaneo IA (dMRV) son simuladas con fines demostrativos.
 Hecho con [Three.js](https://threejs.org/). Se ve mejor en computadora.
 
 *Acción climática. Impacto medible. Valor sostenible.*
+
+🔗 Ver en línea: https://bwperez-alt.github.io/creditos-carbono-3d/
