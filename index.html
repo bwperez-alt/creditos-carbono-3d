@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créditos de Carbono 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<style>
+/* VOICE: corporativo y luminoso, pensado para un video corto de LinkedIn.
+   IDEA: un diorama de museo flotando en la noche: la isla es el proyecto, el anillo es el ciclo del crédito.
+   PICTURE: la escena 3D a pantalla completa; la interfaz es vidrio esmerilado encima.
+   COLOUR and TYPE: medianoche #0A192F, verde vibrante #76FF03, verde corporativo #1B5E20, azul eléctrico #00B0FF; Nunito redondeada como el logotipo.
+   LAYOUT: marca arriba a la izquierda, ciclo y tipos a la izquierda, tarjetas a la derecha, dock de control abajo. */
+:root{color-scheme:dark;--bg:#0A192F;--g:#76FF03;--gc:#1B5E20;--b:#00B0FF;--ink:#EAF3FF;--mut:#9fb6cf;--glass:rgba(10,25,47,.58);--line:rgba(170,215,255,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit}
+.glass{background:var(--glass);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0}
+#c{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+#loader{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-weight:700;letter-spacing:.02em;background:radial-gradient(circle at 50% 55%,#10284a 0,#0A192F 60%)}
+#labels{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;font-size:13px;font-weight:800;padding:5px 11px 5px 9px;border-radius:999px;background:rgba(8,20,40,.72);border:1px solid var(--line);display:flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,opacity .3s;will-change:transform}
+.tag i{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 10px currentColor}
+.tag:hover,.tag.on{background:rgba(27,94,32,.85);border-color:var(--g)}
+.tag.co2{font-size:13px;padding:2px 8px;background:rgba(0,176,255,.18);border-color:rgba(0,176,255,.6);color:#bfeaff;pointer-events:none}
+body.nolabels .tag:not(.co2){opacity:0;pointer-events:none}
+</style>
+<div id="stage">
+  <canvas id="c" aria-label="Diorama 3D de créditos de carbono"></canvas>
+  <div id="labels"></div>
+  <div id="loader">Cargando escena 3D…</div>
+</div>
+
+<style>
+.brand{position:fixed;top:18px;left:20px;display:flex;align-items:center;gap:12px;z-index:5;pointer-events:none}
+.brand img{width:40px;height:auto;filter:drop-shadow(0 0 12px rgba(118,255,3,.35))}
+.brand b{display:block;font-weight:900;font-size:17px;letter-spacing:.06em;line-height:1.1}
+.brand span{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.slogan{position:fixed;left:0;right:0;bottom:10px;text-align:center;font-size:13px;font-weight:700;color:var(--mut);z-index:4;pointer-events:none}
+.slogan em{font-style:normal;color:var(--g)}
+</style>
+<header class="brand">
+  <img src="logo.png" alt="">
+  <div><b>GREENPULSE CONSULTORES S.A.C.</b><span>Créditos de carbono · Casos reales del Perú</span></div>
+</header>
+<footer class="slogan">Acción climática. <em>Impacto medible.</em> Valor sostenible.</footer>
+
+<style>
+.rail{position:fixed;left:20px;top:86px;width:224px;padding:14px;z-index:5;max-height:calc(100vh - 210px);overflow:auto}
+.rail h3{margin:2px 4px 8px;font-size:13px;font-weight:800;color:var(--mut)}
+.rail h3+div{display:grid;gap:4px;margin-bottom:10px}
+.chip{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:4px 10px;border-radius:12px;border:1px solid transparent;background:rgba(255,255,255,.04);cursor:pointer;text-align:left;font-size:14px;font-weight:700;transition:background .2s,border-color .2s}
+.chip:hover{background:rgba(255,255,255,.09)}
+.chip.on{background:rgba(27,94,32,.55);border-color:var(--g)}
+.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.chip .n{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;background:rgba(118,255,3,.14);color:var(--g);border:1px solid rgba(118,255,3,.5)}
+.chip .n.bl{background:rgba(0,176,255,.14);color:var(--b);border-color:rgba(0,176,255,.5)}
+.chip .d{width:14px;height:14px;flex:none;border-radius:50%;margin:0 5px;border:1px solid rgba(255,255,255,.35)}
+.keys{font-size:13px;color:var(--mut);margin:0 4px}
+.keys kbd{font:inherit;font-weight:800;color:var(--ink);padding:0 5px;border-radius:5px;border:1px solid var(--line)}
+</style>
+<aside class="rail glass ui">
+  <h3>Ciclo del crédito</h3><div id="stepChips"></div>
+  <h3>Tipos de carbono</h3><div id="typeChips"></div>
+  <h3>Más en la escena</h3><div id="moreChips"></div>
+  <p class="keys">Atajos: <kbd>P</kbd> presentación · <kbd>S</kbd> escaneo · <kbd>T</kbd> recorrido · <kbd>H</kbd> vista limpia · <kbd>R</kbd> reiniciar</p>
+</aside>
+
+<style>
+.right{position:fixed;right:20px;top:18px;width:350px;display:flex;flex-direction:column;gap:12px;z-index:5;max-height:calc(100vh - 150px)}
+.card{padding:18px 20px;position:relative}
+#info{overflow:auto;animation:pop .45s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kick{margin:0 0 4px;font-size:13px;font-weight:800;color:var(--b)}
+#info h2{margin:0 0 8px;font-size:26px;line-height:1.1;font-weight:900;text-wrap:balance}
+#iB{margin:0 0 12px;font-size:15px;color:#d6e4f5}
+.res{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(27,94,32,.75),rgba(27,94,32,.35));border:1px solid rgba(118,255,3,.45);margin-bottom:12px}
+.res span{font-size:13px;color:#b9f3a0;font-weight:700}
+.res b{font-size:16px;color:#fff}
+.ia{margin:0;font-size:14px;color:var(--mut)}
+.ia strong{color:var(--ink)}
+.pe[hidden]{display:none}.pe{display:flex;gap:10px;margin-top:12px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.pe .fl{flex:none;width:18px;height:12px;margin-top:4px;border-radius:2px;background:linear-gradient(90deg,#d91023 33%,#fff 33% 66%,#d91023 66%)}
+.pe small{display:block;font-size:13px;font-weight:800;color:#ffb3ba}
+.pe b{display:block;font-size:15px;line-height:1.25;margin:1px 0 3px}
+.pe p{margin:0 0 4px;font-size:13.5px;color:#d6e4f5;line-height:1.45}
+.pe a{font-size:13px;color:var(--b);font-weight:700;text-decoration:none}.pe a:hover{text-decoration:underline}
+#infoClose{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer;font-size:20px;line-height:1}
+#metrics{animation:pop .45s ease}
+.mh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--b);margin-bottom:6px}
+.live{width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.big b{display:block;font-size:clamp(30px,3vw,40px);font-weight:900;line-height:1;color:var(--g);font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(118,255,3,.45)}
+.big span{font-size:13px;color:#d6e4f5;font-weight:700}
+.row{margin-top:10px;font-size:13px;font-weight:700;color:#d6e4f5}
+.row div{display:flex;justify-content:space-between;gap:10px}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff}
+.bar{height:5px;border-radius:5px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--b),var(--g));border-radius:5px}
+.note{margin:12px 0 0;font-size:13px;color:var(--mut)}
+</style>
+<div class="right">
+  <section id="metrics" class="glass card hidden" aria-live="polite">
+    <div class="mh"><span class="live"></span>Escaneo IA (dMRV) en tiempo real</div>
+    <div class="big"><b id="mV">0</b><span>t CO₂e verificadas por satélite e IA</span></div>
+    <div class="row"><div><span>Reducción de incertidumbre</span><b>+<span id="mU">0</span>%</b></div><div class="bar"><i id="bU"></i></div></div>
+    <div class="row"><div><span>Área analizada</span><b><span id="mH">0</span> ha</b></div><div class="bar"><i id="bH"></i></div></div>
+    <div class="row"><div><span>Confianza del modelo</span><b><span id="mC">0</span>%</b></div><div class="bar"><i id="bC"></i></div></div>
+    <div class="row"><div><span>Captura detectada</span><b><span id="mR">0</span> kg CO₂e/min</b></div></div>
+    <p class="note">Cifras simuladas con fines demostrativos. Referente real en Perú: Geobosques (MINAM), alertas de deforestación con imágenes satelitales.</p>
+  </section>
+  <section id="info" class="glass card">
+    <button id="infoClose" aria-label="Volver a la introducción">×</button>
+    <p class="kick" id="iK"></p>
+    <h2 id="iT"></h2>
+    <p id="iB"></p>
+    <div class="res"><span>Resultado clave</span><b id="iR"></b></div>
+    <p class="ia" id="iA"></p>
+    <div class="pe" id="iP"><span class="fl"></span><div><small>Caso real en Perú</small><b id="iPn"></b><p id="iPd"></p><a id="iPs" href="#" target="_blank" rel="noopener"></a></div></div>
+  </section>
+</div>
+
+<style>
+.dock{position:fixed;left:50%;bottom:38px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;padding:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 24px)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer;font-size:14px;font-weight:800;white-space:nowrap;transition:background .2s,border-color .2s,box-shadow .2s}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.on{background:rgba(27,94,32,.7);border-color:var(--g);box-shadow:0 0 18px rgba(118,255,3,.35)}
+.btn.scan{background:linear-gradient(90deg,rgba(0,176,255,.28),rgba(118,255,3,.2));border-color:rgba(0,176,255,.6)}
+.btn.scan.on{background:linear-gradient(90deg,rgba(0,176,255,.6),rgba(27,94,32,.8));border-color:var(--b);box-shadow:0 0 22px rgba(0,176,255,.5)}
+.btn.icon{padding:0;width:44px;justify-content:center}
+.sl{display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;min-height:44px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.sl label{font-size:13px;font-weight:800;color:var(--mut);white-space:nowrap}
+.sl output{font-weight:900;font-size:14px;color:var(--g);min-width:118px;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:170px;height:6px;border-radius:6px;background:linear-gradient(90deg,#6d4c33,#8b7d4b 35%,#1B5E20 70%,#76FF03);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--g);box-shadow:0 0 12px rgba(118,255,3,.7)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--g)}
+input[type=range]:focus-visible{outline:2px solid var(--b);outline-offset:6px}
+#restore{position:fixed;right:16px;bottom:16px;z-index:7;opacity:.45}
+#restore:hover{opacity:1}
+body.clean .ui{display:none!important}
+body:not(.clean) #restore{display:none}
+@media (max-width:1100px){.rail{display:none}}
+@media (max-width:760px){
+  .brand{top:12px;left:12px}.brand b{font-size:14px}.brand img{width:32px}
+  .right{left:12px;right:12px;width:auto;top:62px;max-height:38vh}
+  .card{padding:14px 16px}#info h2{font-size:21px}#iB{font-size:14px}
+  .dock{bottom:30px;width:calc(100vw - 16px);gap:6px;padding:6px}
+  .btn .t{display:none}.btn{padding:0;width:44px;justify-content:center}
+  .sl{width:100%;justify-content:space-between}input[type=range]{width:100%;flex:1}
+  .sl output{min-width:0}
+  body.scanning #info,#metrics .note{display:none}
+}
+</style>
+<nav class="dock glass ui" aria-label="Controles">
+  <button class="btn" id="bPres" title="Modo Presentación (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span class="t">Modo Presentación</span></button>
+  <button class="btn" id="bTour" title="Recorrido guiado (T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg><span class="t">Recorrido guiado</span></button>
+  <button class="btn scan" id="bScan" title="Escaneo IA (S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3"/><path d="M3 12h18"/></svg><span class="t" id="scanTxt">Activar Escaneo IA (dMRV)</span></button>
+  <div class="sl"><label for="cred">Créditos de carbono</label><input id="cred" type="range" min="0" max="100" value="30"><output id="credOut">37 500 t CO₂e</output></div>
+  <button class="btn icon" id="bLab" title="Mostrar u ocultar etiquetas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg></button>
+  <button class="btn icon" id="bReset" title="Reiniciar vista (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+  <button class="btn icon" id="bClean" title="Vista limpia para grabar (H)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button>
+</nav>
+<button class="btn icon glass" id="restore" title="Mostrar controles (H)" aria-label="Mostrar controles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script>
+setTimeout(()=>{const l=document.getElementById('loader');if(l&&!l.dataset.ok)l.textContent='La escena 3D está tardando en cargar. Verifica tu conexión y recarga la página.'},15000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+{
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2, V=(x,y,z)=>new THREE.Vector3(x,y,z), C=c=>new THREE.Color(c);
+const wrap=a=>((a%TAU)+TAU)%TAU;
+let seed=11;const rand=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
+
+/* ---------- Contenido ---------- */
+const STEPS=[
+ {s:'Desarrollo',t:'Desarrollo del proyecto',d:'Se identifica una oportunidad de reducción o captura de emisiones, se define la línea base y se demuestra la adicionalidad.',r:'Diseño del proyecto',ia:'Modelos de IA estiman la línea base con series históricas de imágenes satelitales.',pe:{"n": "Parque Nacional Cordillera Azul · REDD+ (VCS 985)", "d": "CIMA, bajo supervisión del SERNANP, diseñó el proyecto con la metodología VM0007 de Verra. Hoy el carbono financia cerca del 99 % de la operación del parque.", "s": "Carbon Pulse", "u": "https://carbon-pulse.com/516616/"}},
+ {s:'Validación',t:'Validación',d:'Un tercero independiente revisa la metodología, los supuestos y el plan de monitoreo antes de iniciar.',r:'Proyecto aprobado',ia:'El análisis geoespacial ayuda a anticipar riesgos de fuga y de permanencia.',pe:{"n": "Programa Tuki Wasi · cocinas mejoradas", "d": "El MINAM aprobó su inscripción en el RENAMI: es la primera iniciativa peruana registrada bajo el Artículo 6 del Acuerdo de París, en el marco del acuerdo Perú–Suiza.", "s": "Corresponsables / MINAM", "u": "https://www.corresponsables.com/per/actualidad/peru-aprueba-el-primer-proyecto-bajo-el-acuerdo-de-paris-para-reducir-emisiones/"}},
+ {s:'Verificación',t:'Verificación',d:'Un auditor independiente confirma las reducciones logradas frente a lo reportado en el monitoreo.',r:'Emisiones verificadas',ia:'El dMRV combina satélite, sensores e IA para medir con menos incertidumbre.',pe:{"n": "Qori Q’oncha · Microsol (Gold Standard)", "d": "Validado por TÜV Rheinland y verificado por TÜV NORD. El programa reporta 2 846 159 t CO₂e reducidas en los Andes peruanos.", "s": "Gold Standard Marketplace", "u": "https://marketplace.goldstandard.org/pages/microsol"}},
+ {s:'Emisión',t:'Emisión',d:'El estándar registra y emite los créditos, cada uno con un número de serie único y trazable.',r:'Créditos disponibles',ia:'Los registros digitales ayudan a evitar la doble contabilidad.',pe:{"n": "Relleno sanitario Huaycoloro · MDL 0708", "d": "Petramas captura y quema el biogás del relleno. Cada reducción certificada se emite como CER con número de serie único (prefijo PE) en el registro de la ONU.", "s": "CMNUCC · registro MDL", "u": "https://cdm.unfccc.int/Projects/DB/SGS-UKL1160995060.18/view"}},
+ {s:'Comercialización',t:'Comercialización',d:'Venta o transferencia en mercados voluntarios o regulados; el comprador retira el crédito al compensar.',r:'Financiamiento climático',ia:'Datos verificables elevan la confianza del comprador y el valor del crédito.',pe:{"n": "Tuki Wasi → Fundación KliK (Suiza)", "d": "En octubre de 2026 el MINAM inscribió 64 538 t CO₂e para transferirlas a Suiza como ITMO: la primera transferencia de este tipo en América Latina.", "s": "El Peruano", "u": "https://elperuano.pe/noticia/307848-peru-inscribe-sus-primeros-resultados-de-mitigacion-para-transferirlos-a-suiza-bajo-el-acuerdo-de-paris"}},
+ {s:'Impacto',t:'Impacto',d:'Reducción real de emisiones y beneficios para las comunidades y la biodiversidad del territorio.',r:'Desarrollo sostenible',ia:'Tableros con IA reportan el impacto en tiempo casi real.',pe:{"n": "Huaycoloro · Juegos Panamericanos Lima 2019", "d": "Petramas canceló 361 174 créditos (CER) para neutralizar la huella de carbono del Proyecto Especial Lima 2019.", "s": "CMNUCC · certificado de cancelación", "u": "https://cdm.unfccc.int/Projects/DB/SGS-UKL1160995060.18/iProcess/TUEV-SUED1362387291.9/Forwarding/Jzegarra1566489486.0/viewAttestationLetter"}}];
+const ZONES={
+ verde:{t:'Carbono verde',col:'#76FF03',dot:'#7CB342',d:'Almacenado en bosques, vegetación y suelos. Es la base de las soluciones basadas en la naturaleza.',r:'Reforestar y conservar captura carbono atmosférico',sc:'El bosque de la isla. Sube el slider de créditos y verás aparecer árboles restaurados.',pe:{"n": "REDD+ Tambopata–Bahuaja · Madre de Dios", "d": "AIDER y el SERNANP reducen la deforestación por agricultura, minería aurífera y carreteras (Verra VCS + CCB Gold). Lección del sector: Cordillera Azul y Alto Mayo enfrentaron cuestionamientos sociales, por eso importan las salvaguardas y el MRV transparente.", "s": "Evertreen · ficha del proyecto", "u": "https://evertreen.com/projects/tambopata-bahuaja-redd-peru-carbon-project"}},
+ azul:{t:'Carbono azul',col:'#00B0FF',dot:'#1E88E5',d:'Almacenado en ecosistemas marinos y costeros como manglares y marismas, con alta capacidad de secuestro.',r:'Conservar manglares protege grandes reservas de carbono',sc:'La laguna con manglares: el agua se vuelve más limpia y luminosa con más créditos.',pe:{"n": "Santuario Nacional Los Manglares de Tumbes", "d": "El Consorcio Manglares del Noroeste impulsa el primer proyecto de carbono azul del país, en 2 972 ha de manglar. Estudios preliminares de 2023 estiman unas 450 t de carbono por hectárea. Aún no emite créditos.", "s": "Mongabay Latam (abr. 2026)", "u": "https://es.mongabay.com/2026/04/desafios-peru-primer-proyecto-carbono-azul-manglares-tumbes/"}},
+ negro:{t:'Carbono negro',col:'#cfd8dc',dot:'#262626',d:'Material particulado por combustión incompleta. Es un contaminante climático de vida corta.',r:'Reducirlo da beneficios rápidos al clima y a la salud',sc:'La chimenea industrial: con más créditos su humo disminuye y se activa el filtro.',pe:{"n": "Qori Q’oncha · cocinas mejoradas", "d": "Más de 100 000 cocinas mejoradas en zonas rurales reemplazan el fogón abierto, reducen humo dentro del hogar y ahorran leña. Fue el primer programa de cocinas mejoradas registrado en el mercado de carbono.", "s": "myclimate · nota de prensa", "u": "https://www.myclimate.org/fileadmin/user_upload/myclimate_-_home/01_Information/02_News_Press/06_News_Import/Nota-de-Prensa-Qori-Q__oncha_02.pdf"}},
+ marron:{t:'Carbono marrón',col:'#d7a98c',dot:'#7B4A2A',d:'Asociado a la combustión de biomasa. Influye en el balance radiativo atmosférico.',r:'Agricultura sostenible y cocinas limpias evitan la quema',sc:'La parcela con quema agrícola: con más créditos se convierte en cultivo sostenible.',pe:{"n": "Programa Tuki Wasi · Ruru Tarpuy y Microsol", "d": "Entre 2021 y 2024 instaló 31 430 cocinas mejoradas en Cajamarca, Huánuco, La Libertad, Lambayeque y Piura, reduciendo la quema de leña en los hogares rurales.", "s": "El Peruano", "u": "https://elperuano.pe/noticia/307848-peru-inscribe-sus-primeros-resultados-de-mitigacion-para-transferirlos-a-suiza-bajo-el-acuerdo-de-paris"}},
+ renov:{t:'Energía limpia',col:'#FFD54F',dot:'#FFD54F',k:'Tipo de proyecto',d:'Turbinas eólicas y paneles solares sustituyen combustibles fósiles y evitan emisiones.',r:'Emisiones evitadas en la matriz energética',sc:'Las turbinas giran más rápido y los paneles brillan conforme crecen los créditos.',pe:{"n": "Parques eólicos Cupisnique y Talara", "d": "ContourGlobal opera Cupisnique (83,15 MW, La Libertad) y Talara (30,6 MW, Piura), conectados al SEIN con contratos del programa de Recursos Energéticos Renovables.", "s": "Energías Renovables", "u": "https://www.energias-renovables.com/eolica/inauguran-cupisnique-el-mayor-parque-eolico-del-20140927"}},
+ ia:{t:'Núcleo IA · dMRV',col:'#00B0FF',dot:'#00B0FF',k:'Inteligencia artificial aplicada',d:'El MRV digital (medición, reporte y verificación) integra satélites, LiDAR, sensores IoT y modelos de IA para cuantificar el carbono de forma continua.',r:'Créditos más confiables y trazables',sc:'Pulsa «Activar Escaneo IA (dMRV)» para ver el barrido y la captura de CO₂.',pe:{"n": "Geobosques · MINAM", "d": "Plataforma pública operativa desde 2016: procesa imágenes satelitales Landsat y emite alertas tempranas de deforestación de libre acceso para todo el territorio amazónico.", "s": "Canal N / MINAM", "u": "https://canaln.pe/amp/actualidad/minam-monitorea-bosques-amazonicos-sistema-geobosques-n488127"}}};
+const INTRO={k:'¿Qué es un crédito de carbono?',t:'1 crédito = 1 t CO₂e',d:'Equivale a una tonelada de CO₂ equivalente reducida, evitada o removida de la atmósfera, medida y verificada por un tercero.',r:'Valor para el planeta y para una economía sostenible',ia:'<strong>Explora:</strong> toca un nodo del anillo orbital o una zona de la isla.',pe:{"n": "Acuerdo Perú–Suiza (2020)", "d": "Fue el primer acuerdo bilateral del mundo para transferir resultados de mitigación bajo el Artículo 6.2 del Acuerdo de París.", "s": "CooperAcción · resumen ejecutivo", "u": "https://cooperaccion.org.pe/wp-content/uploads/2024/02/2024_resumen-ejecutivo_Acuerdo-Suiza-Peru_CooperAccion_Caritas.pdf"}};
+
+/* ---------- Render ---------- */
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const BG=C('#0A192F');scene.background=BG;
+scene.fog=new THREE.FogExp2(C('#0A192F'),0.012);
+const camera=new THREE.PerspectiveCamera(42,1,0.1,400);
+const HOME_P=V(14,9.5,16),HOME_T=V(0,0.6,0);
+camera.position.copy(HOME_P);
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=0.06;controls.minDistance=4;controls.maxDistance=45;
+controls.maxPolarAngle=Math.PI*0.62;controls.target.copy(HOME_T);controls.autoRotateSpeed=0.8;controls.zoomSpeed=0.7;controls.rotateSpeed=0.6;
+
+const composer=new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),0.8,0.5,0.9);
+composer.addPass(bloom);composer.addPass(new OutputPass());
+
+scene.add(new THREE.HemisphereLight(0xbfe9ff,0x1b3a2a,0.9));
+const sun=new THREE.DirectionalLight(0xfff1dc,1.9);sun.position.set(8,14,6);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40});sun.shadow.bias=-0.0005;
+scene.add(sun);
+const rim=new THREE.DirectionalLight(0x00b0ff,0.9);rim.position.set(-10,4,-8);scene.add(rim);
+const under=new THREE.PointLight(0x76ff03,30,14);under.position.set(0,-7,0);scene.add(under);
+
+/* ---------- Utilidades ---------- */
+const M=(color,o={})=>new THREE.MeshStandardMaterial({color,flatShading:true,roughness:.85,metalness:.05,...o});
+const glowM=(c,k=2.5)=>new THREE.MeshBasicMaterial({color:C(c).multiplyScalar(k),toneMapped:false});
+function n3(x,y,z){const s=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;return s-Math.floor(s)}
+function jitter(g,a,f){const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=+p.getX(i).toFixed(4),y=+p.getY(i).toFixed(4),z=+p.getZ(i).toFixed(4);if(f&&!f(x,y,z))continue;p.setXYZ(i,x+(n3(x,y,z)-.5)*a,y+(n3(y,z,x)-.5)*a,z+(n3(z,x,y)-.5)*a)}g.computeVertexNormals();return g}
+function tex(draw,w=128,h=128){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const soft=tex((g,w)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(255,255,255,.5)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,w)});
+const add=(p,o,x=0,y=0,z=0)=>{o.position.set(x,y,z);p.add(o);return o};
+const mesh=(g,m,cast=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=cast;o.receiveShadow=true;return o};
+
+/* ---------- Isla ---------- */
+const island=new THREE.Group();scene.add(island);
+const grassMat=M('#43b02a');
+add(island,mesh(jitter(new THREE.CylinderGeometry(6,6,.3,36,1),.06,(x,y)=>y>0),grassMat,false),0,-.15,0);
+add(island,mesh(jitter(new THREE.CylinderGeometry(6.02,5.4,1,36,2),.28,(x,y)=>y<.45),M('#7a5236')),0,-.8,0);
+const rockG=new THREE.ConeGeometry(5.4,5.5,18,4);rockG.rotateX(Math.PI);jitter(rockG,1,(x,y)=>y<2.7);
+add(island,mesh(rockG,M('#5b4a3e')),0,-4.05,0);
+const crystals=[];
+for(let i=0;i<7;i++){const a=i/7*TAU,r=1.5+rand()*2.2;const o=add(island,new THREE.Mesh(new THREE.OctahedronGeometry(.18+rand()*.2),glowM(i%2?'#76FF03':'#00B0FF',2)),Math.cos(a)*r,-3.2-rand()*2.2,Math.sin(a)*r);o.userData.p=rand()*TAU;crystals.push(o)}
+
+const P={F:V(-2.9,0,1.6),L:V(2.7,0,2.4),B:V(-.6,0,4.3),N:V(3.9,0,-1.1),S:V(1.6,0,-3.6),Cn:V(.2,0,.4)};
+const TURB=[V(-3.9,0,-1.6),V(-2.6,0,-3.4),V(-.9,0,-4.6)];
+for(const [x,z,r] of [[-3.6,3.3,.8],[4.7,.3,.7],[.2,-1.9,.9]]){const h=new THREE.IcosahedronGeometry(r,0);h.scale(1,.35,1);add(island,mesh(h,grassMat),x,0,z)}
+
+/* Árboles */
+const trees=[],dryC=C('#8a7444');
+const trunkG=new THREE.CylinderGeometry(.05,.08,.42,5),c1G=new THREE.ConeGeometry(.38,.72,6),c2G=new THREE.ConeGeometry(.28,.56,6),trunkM=M('#6b4a2f');
+function tree(x,z,s,col,restore=0){const g=new THREE.Group(),m=M(col);add(g,mesh(trunkG,trunkM),0,.21,0);add(g,mesh(c1G,m),0,.66,0);add(g,mesh(c2G,m),0,1.02,0);g.scale.setScalar(s);g.rotation.y=rand()*TAU;add(island,g,x,0,z);
+ const t={g,m,col:C(col),s,ang:wrap(Math.atan2(-z,x)),flash:0,restore,pos:V(x,.9*s,z)};trees.push(t);return t}
+for(let i=0;i<34;i++){const a=rand()*TAU,r=Math.sqrt(rand())*1.8;tree(P.F.x+Math.cos(a)*r,P.F.z+Math.sin(a)*r,.75+rand()*.55,['#2e8b3a','#1B5E20','#3aa045','#257a33'][i%4])}
+/* Manglares */
+const mangG=new THREE.IcosahedronGeometry(.36,0);mangG.scale(1,.7,1);
+for(let i=0;i<11;i++){const a=-.6+i/11*TAU*.72,x=P.L.x+Math.cos(a)*1.78,z=P.L.z+Math.sin(a)*1.78;if(Math.hypot(x,z)>5.6)continue;
+ const g=new THREE.Group(),m=M('#2f7d3a');for(let k=0;k<3;k++){const r=add(g,mesh(new THREE.CylinderGeometry(.015,.025,.42,4),trunkM),Math.cos(k*2.1)*.12,.17,Math.sin(k*2.1)*.12);r.rotation.set(Math.sin(k*2.1)*.5,0,-Math.cos(k*2.1)*.5)}
+ add(g,mesh(new THREE.CylinderGeometry(.04,.05,.4,5),trunkM),0,.45,0);add(g,mesh(mangG,m),0,.72,0);g.scale.setScalar(.85+rand()*.3);add(island,g,x,0,z);
+ trees.push({g,m,col:C('#2f7d3a'),s:g.scale.x,ang:wrap(Math.atan2(-z,x)),flash:0,restore:0,pos:V(x,.7,z)})}
+/* Árboles restaurados y zonas degradadas */
+const keep=[[P.F,2.2],[P.L,2.2],[P.B,1.6],[P.N,1.4],[P.S,1.7],[P.Cn,.9],...TURB.map(t=>[t,.6])];
+const free=(x,z)=>Math.hypot(x,z)<5.4&&keep.every(([p,r])=>Math.hypot(x-p.x,z-p.z)>r);
+let made=0;for(let k=0;k<500&&made<28;k++){const a=rand()*TAU,r=Math.sqrt(rand())*5.4,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!free(x,z))continue;const t=tree(x,z,.6+rand()*.4,'#5fcf3a',.08+made/28*.85);t.g.scale.setScalar(0.001);made++}
+const patches=[];made=0;
+for(let k=0;k<400&&made<9;k++){const a=rand()*TAU,r=Math.sqrt(rand())*5.2,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!free(x,z))continue;const p=add(island,new THREE.Mesh(new THREE.CircleGeometry(.4+rand()*.45,7),M('#6d5236')),x,.012,z);p.rotation.x=-Math.PI/2;p.receiveShadow=true;patches.push(p);made++}
+
+/* Laguna (carbono azul) */
+const sand=add(island,new THREE.Mesh(new THREE.RingGeometry(1.5,1.98,30),M('#cdb37a')),P.L.x,.03,P.L.z);sand.rotation.x=-Math.PI/2;sand.receiveShadow=true;
+const waterM=new THREE.MeshStandardMaterial({color:'#0b6fa8',emissive:'#00B0FF',emissiveIntensity:.3,roughness:.12,metalness:.35,transparent:true,opacity:.93,flatShading:true});
+const water=add(island,new THREE.Mesh(jitter(new THREE.CylinderGeometry(1.55,1.55,.06,30,1),.02,(x,y)=>y>0),waterM),P.L.x,.05,P.L.z);
+
+/* Energía limpia */
+const rotors=[];
+TURB.forEach((p,i)=>{const g=new THREE.Group(),h=2.1+i*.25,w=M('#b8c7cf',{roughness:.5});
+ add(g,mesh(new THREE.CylinderGeometry(.05,.1,h,8),w),0,h/2,0);add(g,mesh(new THREE.BoxGeometry(.16,.15,.38),w),0,h,0);
+ const r=add(g,new THREE.Group(),0,h,.21);add(r,mesh(new THREE.SphereGeometry(.07,8,6),w));
+ for(let k=0;k<3;k++){const pv=add(r,new THREE.Group());pv.rotation.z=k*TAU/3;add(pv,mesh(new THREE.BoxGeometry(.07,1,.02),w),0,.52,0)}
+ g.rotation.y=Math.atan2(p.x,p.z);add(island,g,p.x,0,p.z);rotors.push(r)});
+const solarM=new THREE.MeshStandardMaterial({color:'#123a7a',emissive:'#00B0FF',emissiveIntensity:.15,metalness:.6,roughness:.3,flatShading:true});
+for(let r=0;r<2;r++)for(let c=0;c<4;c++){const x=P.S.x+(c-1.5)*.6,z=P.S.z+(r-.5)*.62;add(island,mesh(new THREE.CylinderGeometry(.02,.02,.3,4),M('#90a4ae')),x,.15,z);const pn=add(island,mesh(new THREE.BoxGeometry(.54,.03,.38),solarM),x,.32,z);pn.rotation.x=.55}
+
+/* Industria (carbono negro) */
+add(island,mesh(new THREE.BoxGeometry(1.3,.6,.9),M('#6b7682')),P.N.x,.3,P.N.z);
+for(let k=0;k<3;k++){const s=add(island,mesh(new THREE.CylinderGeometry(.01,.24,1.3,3,1),M('#4e5964')),P.N.x,.72,P.N.z-.3+k*.3);s.rotation.set(0,0,Math.PI/2);s.scale.set(1,1,.6)}
+const chim=V(P.N.x+.38,0,P.N.z-.25);
+add(island,mesh(new THREE.CylinderGeometry(.12,.17,1.6,10),M('#9a4b3e')),chim.x,.8,chim.z);
+add(island,mesh(new THREE.CylinderGeometry(.13,.13,.12,10),M('#eceff1')),chim.x,1.3,chim.z);
+const filterM=glowM('#76FF03',0);const filt=add(island,new THREE.Mesh(new THREE.TorusGeometry(.17,.03,6,20),filterM),chim.x,1.62,chim.z);filt.rotation.x=Math.PI/2;
+for(let k=0;k<4;k++)add(island,new THREE.Mesh(new THREE.BoxGeometry(.16,.12,.01),glowM('#ffcc80',1.2)),P.N.x-.45+k*.3,.35,P.N.z+.456);
+
+/* Agricultura (carbono marrón) */
+const fieldM=M('#6d4c33'),sprouts=[];
+for(let k=0;k<5;k++){add(island,mesh(new THREE.BoxGeometry(1.8,.06,.17),fieldM,false),P.B.x,.03,P.B.z-.52+k*.26);
+ for(let j=0;j<6;j++){const s=add(island,mesh(new THREE.ConeGeometry(.06,.2,4),M('#7cc242')),P.B.x-.75+j*.3,.14,P.B.z-.52+k*.26);sprouts.push(s)}}
+const fire=add(island,new THREE.Group(),P.B.x+1.15,.05,P.B.z+.15);
+add(fire,mesh(new THREE.CylinderGeometry(.03,.03,.4,5),trunkM),0,.03,0).rotation.z=Math.PI/2;
+const flames=[['#ff6d00',.16,.42],['#ffab00',.11,.3],['#ffe082',.06,.18]].map(([c,r,h])=>add(fire,new THREE.Mesh(new THREE.ConeGeometry(r,h,6),glowM(c,2.2)),0,h/2+.04,0));
+const fireLight=add(island,new THREE.PointLight(0xff7a1a,3,3),P.B.x+1.15,.5,P.B.z+.15);
+
+/* Núcleo IA */
+add(island,mesh(new THREE.CylinderGeometry(.22,.3,.7,6),M('#13233f',{metalness:.5,roughness:.4})),P.Cn.x,.35,P.Cn.z);
+const core=add(island,new THREE.Mesh(new THREE.OctahedronGeometry(.2),glowM('#00B0FF',3)),P.Cn.x,.98,P.Cn.z);
+const coreRing=add(island,new THREE.Mesh(new THREE.TorusGeometry(.45,.018,6,40),glowM('#76FF03',2.5)),P.Cn.x,.8,P.Cn.z);coreRing.rotation.x=Math.PI/2;
+
+/* Humo */
+function smoke(o,col,n,op){const pos=new Float32Array(n*3);for(let i=0;i<n;i++)pos[i*3+1]=-999;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const m=new THREE.PointsMaterial({size:.6,map:soft,color:col,transparent:true,opacity:op,depthWrite:false});const p=new THREE.Points(g,m);p.frustumCulled=false;island.add(p);
+ return{o,n,pos,vel:new Float32Array(n*3),life:new Float32Array(n),g,m,acc:0,op}}
+function updSmoke(s,dt,rate){s.acc=Math.min(s.acc+dt*rate*s.n/4,2);const p=s.pos,v=s.vel;
+ for(let i=0;i<s.n;i++){const j=i*3;if(s.life[i]>0){s.life[i]-=dt;p[j]+=v[j]*dt;p[j+1]+=v[j+1]*dt;p[j+2]+=v[j+2]*dt;v[j]+=.12*dt;if(s.life[i]<=0)p[j+1]=-999}
+  else if(s.acc>=1){s.acc-=1;s.life[i]=3+Math.random()*1.5;p[j]=s.o.x+(Math.random()-.5)*.15;p[j+1]=s.o.y;p[j+2]=s.o.z+(Math.random()-.5)*.15;v[j]=(Math.random()-.5)*.2;v[j+1]=.5+Math.random()*.35;v[j+2]=(Math.random()-.5)*.2}}
+ s.g.attributes.position.needsUpdate=true;s.m.opacity=s.op*clamp(rate*1.6)}
+const blackSmoke=smoke(V(chim.x,1.65,chim.z),'#55595e',120,.75), brownSmoke=smoke(V(P.B.x+1.15,.45,P.B.z+.15),'#9c7a62',80,.6);
+
+/* ---------- Anillo orbital del ciclo ---------- */
+const tilt=new THREE.Group();tilt.position.y=1.4;tilt.rotation.set(.1,0,.05);scene.add(tilt);
+const spin=new THREE.Group();tilt.add(spin);
+const R=9;
+const ringG=new THREE.TorusGeometry(R,.025,8,220);ringG.rotateX(Math.PI/2);tilt.add(new THREE.Mesh(ringG,glowM('#00B0FF',2.2)));
+const halo=new THREE.Mesh(new THREE.TorusGeometry(R,.22,8,160).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:'#00B0FF',transparent:true,opacity:.06,depthWrite:false}));tilt.add(halo);
+const nodes=[],hits=[];
+STEPS.forEach((s,i)=>{const a=i/6*TAU,col=i%2?'#00B0FF':'#76FF03',g=add(spin,new THREE.Group(),Math.cos(a)*R,0,Math.sin(a)*R);
+ const core=add(g,new THREE.Mesh(new THREE.IcosahedronGeometry(.36,1),new THREE.MeshStandardMaterial({color:'#08261a',emissive:col,emissiveIntensity:2.2,flatShading:true})));
+ const shell=add(g,new THREE.Mesh(new THREE.IcosahedronGeometry(.62,0),new THREE.MeshBasicMaterial({color:col,wireframe:true,transparent:true,opacity:.55})));
+ const glow=add(g,new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:col,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false})));glow.scale.setScalar(2.4);
+ const hit=add(g,new THREE.Mesh(new THREE.SphereGeometry(.9,10,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})));hit.userData.id='s'+i;hits.push(hit);
+ nodes.push({g,core,shell,glow})});
+const FN=110,flowPos=new Float32Array(FN*3),flowCol=new Float32Array(FN*3),flowA=[];
+for(let i=0;i<FN;i++){flowA.push(rand()*TAU);const c=C(i%3?'#00B0FF':'#76FF03');flowCol.set([c.r,c.g,c.b],i*3)}
+const flowG=new THREE.BufferGeometry();flowG.setAttribute('position',new THREE.BufferAttribute(flowPos,3));flowG.setAttribute('color',new THREE.BufferAttribute(flowCol,3));
+tilt.add(new THREE.Points(flowG,new THREE.PointsMaterial({size:.22,map:soft,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})));
+
+/* Estrellas */
+{const n=1100,p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=rand()*2-1,a=rand()*TAU,r=70+rand()*60,s=Math.sqrt(1-u*u);p.set([Math.cos(a)*s*r,u*r,Math.sin(a)*s*r],i*3)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:.35,color:'#a9c8ff',transparent:true,opacity:.75,fog:false})))}
+
+/* ---------- Escáner IA (dMRV) ---------- */
+const SR=7.2,discG=new THREE.CircleGeometry(SR,120);discG.rotateX(-Math.PI/2);
+const discM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+ uniforms:{uA:{value:0},uO:{value:0},c1:{value:C('#00B0FF')},c2:{value:C('#76FF03')}},
+ vertexShader:'varying vec2 vP;void main(){vP=vec2(position.x,-position.z);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform float uA,uO;uniform vec3 c1,c2;varying vec2 vP;void main(){float r=length(vP)/${SR.toFixed(1)};float a=atan(vP.y,vP.x);float d=mod(uA-a,6.2831853);float tr=exp(-d*2.6);
+ float rg=smoothstep(.9,1.,fract(r*7.));float sp=smoothstep(.96,1.,abs(cos(a*12.)));float rim=smoothstep(.95,.995,r)*(1.-smoothstep(.995,1.,r));
+ float al=(tr*.5*(1.-r*.35)+rg*(.1+.7*tr)+sp*tr*.25+rim*.8)*uO;gl_FragColor=vec4(mix(c2,c1,tr)*1.3,al);}`});
+const disc=add(island,new THREE.Mesh(discG,discM),0,.12,0);disc.renderOrder=2;
+const curtainG=new THREE.PlaneGeometry(SR,3);curtainG.translate(SR/2,1.5,0);
+const curtainM=new THREE.MeshBasicMaterial({map:tex((g,w,h)=>{const r=g.createLinearGradient(0,h,0,0);r.addColorStop(0,'rgba(120,230,255,1)');r.addColorStop(.25,'rgba(0,176,255,.5)');r.addColorStop(1,'rgba(0,176,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.35)';for(let x=0;x<w;x+=16)g.fillRect(x,0,1,h)},128,64),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const curtain=add(island,new THREE.Mesh(curtainG,curtainM),0,.1,0);curtain.renderOrder=3;
+/* Satélite */
+const sat=new THREE.Group();sat.scale.setScalar(.7);scene.add(sat);
+add(sat,mesh(new THREE.BoxGeometry(.5,.36,.36),M('#cfd8dc',{metalness:.7,roughness:.3})));
+for(const sx of[-.95,.95])add(sat,mesh(new THREE.BoxGeometry(1.2,.02,.42),solarM),sx,0,0);
+add(sat,new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),glowM('#76FF03',3)),0,-.22,0);
+const beamM=new THREE.MeshBasicMaterial({color:'#00B0FF',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(.06,1.9,1,32,1,true),beamM);scene.add(beam);
+/* Partículas de CO2 capturadas */
+const CN=260,cPos=new Float32Array(CN*3),cCol=new Float32Array(CN*3),cT=new Int16Array(CN),cSp=new Float32Array(CN);
+const sinks=trees.filter(t=>!t.restore).map(t=>t.pos).concat([0,1,2,3].map(k=>V(P.L.x+Math.cos(k*1.6)*.7,.1,P.L.z+Math.sin(k*1.6)*.7)));
+function spawnC(i){const a=Math.random()*TAU,r=2.5+Math.random()*5,j=i*3;cPos[j]=Math.cos(a)*r;cPos[j+1]=1.6+Math.random()*4;cPos[j+2]=Math.sin(a)*r;cT[i]=Math.floor(Math.random()*sinks.length);cSp[i]=.5+Math.random()*.7}
+for(let i=0;i<CN;i++)spawnC(i);
+const co2G=new THREE.BufferGeometry();co2G.setAttribute('position',new THREE.BufferAttribute(cPos,3));co2G.setAttribute('color',new THREE.BufferAttribute(cCol,3));
+const co2M=new THREE.PointsMaterial({size:.22,map:soft,vertexColors:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+const co2=new THREE.Points(co2G,co2M);co2.frustumCulled=false;island.add(co2);
+const cA=C('#00B0FF'),cB=C('#76FF03'),tmpC=new THREE.Color(),cyan=C('#00B0FF');
+
+/* ---------- Ítems seleccionables ---------- */
+const anchors={};
+for(const [k,p,y] of [['verde',P.F,1.2],['azul',P.L,.5],['negro',V(P.N.x,0,P.N.z),1.9],['marron',P.B,.6],['renov',V(-2.3,0,-3.4),2.6],['ia',P.Cn,1.3]]){
+ const o=add(island,new THREE.Object3D(),p.x,y,p.z);anchors[k]=o;
+ const h=add(island,new THREE.Mesh(new THREE.SphereGeometry(k==='renov'?2:1.4,10,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})),p.x,y*.6,p.z);h.userData.id=k;hits.push(h)}
+const ITEMS={};
+STEPS.forEach((s,i)=>ITEMS['s'+i]={id:'s'+i,obj:nodes[i].g,dist:5.2,col:i%2?'#00B0FF':'#76FF03',label:`${i+1} · ${s.s}`,
+ k:`Paso ${i+1} de 6 · Ciclo del crédito de carbono`,t:`${i+1}. ${s.t}`,d:s.d,r:s.r,ia:`<strong>Aporte de la IA:</strong> ${s.ia}`,pe:s.pe});
+for(const k in ZONES){const z=ZONES[k];ITEMS[k]={id:k,obj:anchors[k],dist:k==='ia'?4.5:6,col:z.col,label:z.t,k:z.k||'Tipo de carbono',t:z.t,d:z.d,r:z.r,ia:`<strong>En la escena:</strong> ${z.sc}`,pe:z.pe}}
+
+/* Etiquetas HTML */
+const labelsEl=$('labels'),tags=[];
+for(const id in ITEMS){const it=ITEMS[id],el=document.createElement('div');el.className='tag';el.innerHTML=`<i style="color:${it.col};background:${it.col}"></i>`;el.append(document.createTextNode(it.label));
+ el.addEventListener('click',()=>{stopTour();select(id)});labelsEl.append(el);tags.push({el,obj:it.obj,id,dy:id[0]==='s'?.55:0})}
+const co2Tags=[0,1,2,3,4].map(i=>{const el=document.createElement('div');el.className='tag co2';el.textContent='CO₂';el.style.opacity=0;labelsEl.append(el);return{el,i:i*47}});
+
+/* Chips laterales */
+const chip=(id,inner)=>`<button class="chip" data-id="${id}">${inner}</button>`;
+$('stepChips').innerHTML=STEPS.map((s,i)=>chip('s'+i,`<span class="n ${i%2?'bl':''}">${i+1}</span>${s.t}`)).join('');
+$('typeChips').innerHTML=['negro','azul','verde','marron'].map(k=>chip(k,`<span class="d" style="background:${ZONES[k].dot}"></span>${ZONES[k].t}`)).join('');
+$('moreChips').innerHTML=['renov','ia'].map(k=>chip(k,`<span class="d" style="background:${ZONES[k].dot}"></span>${ZONES[k].t}`)).join('');
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{stopTour();select(b.dataset.id)}));
+
+/* ---------- Estado e interacción ---------- */
+let selected=null,ringPaused=false,tween=null,scanOn=false,scanAmt=0,sweep=0,credits=.3,eco=.3,tourOn=false,tourT=0,tourI=0;
+const TOUR=['s0','s1','s2','s3','s4','s5','verde','azul','negro','marron','renov','ia'];
+function showInfo(it){$('iK').textContent=it.k;$('iT').textContent=it.t;$('iB').textContent=it.d;$('iR').textContent=it.r;$('iA').innerHTML=it.ia;const pe=it.pe;$('iP').hidden=!pe;if(pe){$('iPn').textContent=pe.n;$('iPd').textContent=pe.d;$('iPs').textContent='Fuente: '+pe.s+' ↗';$('iPs').href=pe.u}const el=$('info');el.style.animation='none';void el.offsetWidth;el.style.animation=''}
+function focusOn(w,dist,lift=.55){const out=V(w.x,0,w.z);if(out.lengthSq()<.04)out.set(1,0,1);out.normalize().applyAxisAngle(V(0,1,0),.4);
+ const p=w.clone().addScaledVector(out,dist);p.y+=dist*lift;tween={fp:camera.position.clone(),tp:p,ft:controls.target.clone(),tt:w.clone(),t:0,d:1.6}}
+function select(id){selected=id;const it=ITEMS[id];ringPaused=id[0]==='s';spin.updateMatrixWorld(true);island.updateMatrixWorld(true);
+ const w=it.obj.getWorldPosition(V(0,0,0));focusOn(w,it.dist);showInfo(it);setAuto(false);
+ tags.forEach(t=>t.el.classList.toggle('on',t.id===id));document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.id===id))}
+function resetView(){selected=null;ringPaused=false;tween={fp:camera.position.clone(),tp:homePos(),ft:controls.target.clone(),tt:HOME_T.clone(),t:0,d:1.6};showInfo(INTRO);
+ tags.forEach(t=>t.el.classList.remove('on'));document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'))}
+const homePos=()=>HOME_P.clone().multiplyScalar(camera.aspect<.8?1.55:camera.aspect<1.2?1.2:1);
+function setAuto(on){controls.autoRotate=on;$('bPres').classList.toggle('on',on);if(on){ringPaused=false}}
+function setScan(on){scanOn=on;$('bScan').classList.toggle('on',on);$('scanTxt').textContent=on?'Detener Escaneo IA':'Activar Escaneo IA (dMRV)';$('metrics').classList.toggle('hidden',!on);document.body.classList.toggle('scanning',on);if(on)met.t=0}
+function stopTour(){if(!tourOn)return;tourOn=false;$('bTour').classList.remove('on')}
+function toggleTour(){tourOn=!tourOn;$('bTour').classList.toggle('on',tourOn);if(tourOn){setAuto(false);tourI=0;tourT=0;select(TOUR[0])}}
+const setClean=()=>document.body.classList.toggle('clean');
+$('bPres').onclick=()=>{stopTour();if(!controls.autoRotate&&selected)resetView();setAuto(!controls.autoRotate)};
+$('bTour').onclick=toggleTour;$('bScan').onclick=()=>setScan(!scanOn);$('bReset').onclick=()=>{stopTour();resetView()};
+$('bClean').onclick=setClean;$('restore').onclick=setClean;$('infoClose').onclick=()=>{stopTour();resetView()};
+$('bLab').onclick=()=>{document.body.classList.toggle('nolabels');$('bLab').classList.toggle('on',document.body.classList.contains('nolabels'))};
+const cred=$('cred');const fmt=n=>Math.round(n).toLocaleString('es-PE');
+const onCred=()=>{credits=cred.value/100;$('credOut').textContent=`${fmt(cred.value*1250)} t CO₂e`};cred.oninput=onCred;onCred();
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;const k=e.key.toLowerCase();
+ if(k==='p')$('bPres').click();else if(k==='s')setScan(!scanOn);else if(k==='t')toggleTour();else if(k==='h')setClean();else if(k==='r'){stopTour();resetView()}});
+controls.addEventListener('start',()=>{tween=null;stopTour()});
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
+function pick(e){const r=canvas.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);const h=ray.intersectObjects(hits,false)[0];return h&&h.object.userData.id}
+canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+canvas.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const id=pick(e);if(id){stopTour();select(id)}}down=null});
+let hovT=0;canvas.addEventListener('pointermove',e=>{if(e.buttons)return;const n=performance.now();if(n-hovT<60)return;hovT=n;canvas.style.cursor=pick(e)?'pointer':''});
+
+/* ---------- Métricas dMRV (simuladas) ---------- */
+const met={t:0,v:0,u:0,h:0,c:0,last:0};
+function updMetrics(dt,now){met.t+=dt;const k=1-Math.exp(-met.t*.45);const target=credits*125000*.98;
+ met.v=lerp(met.v,target*k,clamp(dt*3));met.u=95.4*k+Math.sin(now*.003)*.2*k;met.h=1840*k;met.c=97.8*k+Math.sin(now*.002)*.15*k;
+ if(now-met.last<90)return;met.last=now;
+ $('mV').textContent=fmt(met.v);$('mU').textContent=met.u.toFixed(1);$('mH').textContent=fmt(met.h);$('mC').textContent=met.c.toFixed(1);
+ $('mR').textContent=fmt((180+credits*900)*k*(.92+Math.random()*.16));
+ $('bU').style.width=met.u+'%';$('bH').style.width=(met.h/1840*100)+'%';$('bC').style.width=met.c+'%'}
+
+/* ---------- Ecosistema según créditos ---------- */
+const g0=C('#8b7d4b'),g1=C('#43b02a'),fog0=C('#3b3328'),w0=C('#4a5f4c'),w1=C('#0b6fa8'),f0=C('#6d4c33'),f1=C('#5a9e33');
+function updEco(dt){eco=lerp(eco,credits,clamp(dt*2.5));const k=eco;
+ grassMat.color.lerpColors(g0,g1,k);scene.fog.color.lerpColors(fog0,BG,smooth(0,.8,k));scene.fog.density=.02*(1-k)+.005;
+ waterM.color.lerpColors(w0,w1,k);waterM.emissiveIntensity=.12+.45*k;fieldM.color.lerpColors(f0,f1,smooth(.45,.9,k));
+ sprouts.forEach((s,i)=>s.scale.setScalar(Math.max(.001,smooth(.4+(i%6)*.05,.75+(i%6)*.04,k))));
+ patches.forEach(p=>p.scale.setScalar(Math.max(.001,1-smooth(.1,.7,k))));
+ const fs=1-smooth(.35,.7,k);fire.scale.setScalar(Math.max(.001,fs));fireLight.intensity=3*fs;
+ filterM.color.set('#76FF03').multiplyScalar(2.5*smooth(.5,.9,k));solarM.emissiveIntensity=.1+.6*k;
+ for(const t of trees){if(t.restore)t.g.scale.setScalar(Math.max(.001,t.s*smooth(t.restore,t.restore+.06,k)));
+  t.m.color.lerpColors(dryC,t.col,t.restore?1:.35+.65*k);t.m.emissive.copy(cyan).multiplyScalar(t.flash*.9)}}
+
+/* ---------- Bucle ---------- */
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);composer.setSize(w,h);bloom.resolution.set(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();camera.position.copy(homePos());
+showInfo(INTRO);
+const clock=new THREE.Clock(),tv=new THREE.Vector3(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function project(w,el){tv.copy(w).project(camera);if(tv.z>1||Math.abs(tv.x)>1.2||Math.abs(tv.y)>1.2){el.style.visibility='hidden';return}
+ el.style.visibility='';el.style.transform=`translate(${(tv.x*.5+.5)*innerWidth}px,${(-tv.y*.5+.5)*innerHeight}px) translate(-50%,-140%)`}
+function frame(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
+ island.position.y=Math.sin(T*.6)*.12;island.rotation.y=Math.sin(T*.15)*.03;
+ if(!ringPaused)spin.rotation.y+=dt*.1;
+ nodes.forEach((n,i)=>{const on=selected==='s'+i;n.shell.rotation.x+=dt*.5;n.shell.rotation.y+=dt*.7;const s=(on?1.45:1)*(1+Math.sin(T*2+i)*.06);n.g.scale.lerp(V(s,s,s),.12);n.glow.material.opacity=on?.9:.5});
+ for(let i=0;i<FN;i++){flowA[i]+=dt*(.22+(i%5)*.03);flowPos.set([Math.cos(flowA[i])*R,Math.sin(flowA[i]*3+i)*.08,Math.sin(flowA[i])*R],i*3)}flowG.attributes.position.needsUpdate=true;
+ rotors.forEach((r,i)=>r.rotation.z+=dt*(1.2+eco*4.5+i*.2));
+ crystals.forEach(c=>{c.position.y+=Math.sin(T*1.3+c.userData.p)*.002;c.rotation.y+=dt});
+ core.rotation.y+=dt*1.5;core.position.y=.98+Math.sin(T*2)*.06;const cr=1+(Math.sin(T*3)*.08)+scanAmt*.4;coreRing.scale.set(cr,cr,cr);
+ flames.forEach((f,i)=>{f.scale.set(1,.8+Math.sin(T*14+i*2)*.25+Math.random()*.1,1)});
+ updEco(dt);updSmoke(blackSmoke,dt,1-smooth(.1,.95,eco));updSmoke(brownSmoke,dt,1-smooth(.3,.7,eco));
+ /* escaneo */
+ scanAmt=lerp(scanAmt,scanOn?1:0,clamp(dt*2.5));if(scanOn)sweep+=dt*1.35;
+ discM.uniforms.uA.value=sweep;discM.uniforms.uO.value=scanAmt;curtainM.opacity=scanAmt*.85;curtain.rotation.y=sweep;disc.visible=curtain.visible=scanAmt>.01;
+ for(const t of trees){if(scanAmt>.5&&wrap(sweep-t.ang)<.14)t.flash=1;t.flash=Math.max(0,t.flash-dt*1.4)}
+ const sa=T*.12;sat.position.set(Math.cos(sa)*8,10.5,Math.sin(sa)*8);sat.lookAt(0,0,0);
+ {const to=V(0,island.position.y,0),dir=sat.position.clone().sub(to),L=dir.length();beam.position.copy(to).addScaledVector(dir,.5);beam.quaternion.setFromUnitVectors(V(0,1,0),dir.normalize());beam.scale.set(1,L,1);beamM.opacity=scanAmt*.1;beam.visible=scanAmt>.01}
+ co2M.opacity=scanAmt;
+ if(scanAmt>.01){for(let i=0;i<CN;i++){const j=i*3,s=sinks[cT[i]],dx=s.x-cPos[j],dy=s.y-cPos[j+1],dz=s.z-cPos[j+2],L=Math.hypot(dx,dy,dz);
+  if(L<.18){spawnC(i);continue}const sp=cSp[i]*dt*(.6+1.6/(L+.5));cPos[j]+=dx/L*sp-dz/L*dt*.3;cPos[j+1]+=dy/L*sp;cPos[j+2]+=dz/L*sp+dx/L*dt*.3;
+  tmpC.lerpColors(cA,cB,clamp(1-L/5));cCol[j]=tmpC.r*1.6;cCol[j+1]=tmpC.g*1.6;cCol[j+2]=tmpC.b*1.6}
+  co2G.attributes.position.needsUpdate=true;co2G.attributes.color.needsUpdate=true;updMetrics(dt,performance.now())}
+ /* tour */
+ if(tourOn){tourT+=dt;if(tourT>7){tourT=0;tourI=(tourI+1)%TOUR.length;select(TOUR[tourI])}}
+ /* cámara */
+ if(tween){tween.t+=dt/tween.d;const e=ease(clamp(tween.t));camera.position.lerpVectors(tween.fp,tween.tp,e);controls.target.lerpVectors(tween.ft,tween.tt,e);if(tween.t>=1)tween=null}
+ else if(selected&&!ringPaused){/* seguir zona con la isla flotando */const w=ITEMS[selected].obj.getWorldPosition(V(0,0,0));controls.target.lerp(w,.08)}
+ controls.update();
+ composer.render();
+ for(const t of tags){t.obj.getWorldPosition(tv);tv.y+=t.dy;project(tv.clone(),t.el)}
+ for(const c of co2Tags){c.el.style.opacity=scanAmt>.6?1:0;if(scanAmt>.6){tv.set(cPos[c.i*3],cPos[c.i*3+1],cPos[c.i*3+2]);island.localToWorld(tv);project(tv.clone(),c.el)}}
+ requestAnimationFrame(frame)}
+const ld=$('loader');ld.dataset.ok=1;
+requestAnimationFrame(()=>{frame();ld.style.transition='opacity .8s';ld.style.opacity=0;setTimeout(()=>ld.remove(),900)});
+}
+</script>
+</body>
+</html>
